@@ -139,13 +139,15 @@ class TestBacktrackingRaisesOnIncomplete:
             id(alloc_b): [Candidate(entity=worker)],
         }
 
-        with pytest.raises(IncompleteSolutionError):
+        with pytest.raises(IncompleteSolutionError) as exc_info:
             BacktrackingAssignmentAlgorithm[_Worker, _Request]().run(
                 allocations=[alloc_a, alloc_b],
                 entities=[worker],
                 candidates=candidates,
                 rules=[_NoDoubleBooking()],
             )
+
+        assert isinstance(exc_info.value.partial_state, AssignmentState)
 
 
 class TestBacktrackingIterationBudget:
